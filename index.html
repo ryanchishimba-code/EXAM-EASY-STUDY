@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPJE EASY STUDY | Login</title>
+  <style>
+    :root {
+      --bg: #fbfbfd;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --card: #ffffff;
+      --border: #d2d2d7;
+      --accent: #0071e3;
+      --accent-text: #ffffff;
+      --grad-a: #0071e3;
+      --grad-b: #42a1ff;
+      --shadow-sm: 0 2px 8px color-mix(in srgb, var(--text) 6%, transparent);
+      --shadow-md: 0 4px 24px color-mix(in srgb, var(--text) 8%, transparent);
+      --radius-lg: 18px;
+      --radius-pill: 980px;
+    }
+    /* Palette refined by theme-rgb.js (Apple-like light/dark) */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.47059;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    /* Books on shelf — very subtle, behind content */
+    body::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: min(200px, 32vh);
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--text);
+      opacity: 0.022;
+      -webkit-mask-image: url("books-background.svg");
+      mask-image: url("books-background.svg");
+      -webkit-mask-size: min(1100px, 160%) auto;
+      mask-size: min(1100px, 160%) auto;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center bottom;
+      mask-position: center bottom;
+    }
+    body.dark::before { opacity: 0.038; }
+    /* Studying person silhouette — masked so color follows theme text */
+    body::after {
+      content: "";
+      position: fixed;
+      right: max(-4%, -24px);
+      bottom: max(-5%, -20px);
+      width: min(540px, 92vw);
+      height: min(360px, 44vh);
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--text);
+      opacity: 0.055;
+      -webkit-mask-image: url("study-silhouette.svg");
+      mask-image: url("study-silhouette.svg");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: right bottom;
+      mask-position: right bottom;
+    }
+    body.dark::after { opacity: 0.1; }
+    main { position: relative; z-index: 1; }
+    .container { width: min(980px, 90%); margin: 0 auto; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: color-mix(in srgb, var(--bg) 72%, transparent);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      min-height: 48px;
+    }
+    .logo {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.022em;
+      color: var(--text);
+    }
+    .btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 20px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .btn:hover { opacity: 0.75; }
+    .btn-main {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+    .btn-main:hover { opacity: 0.88; }
+    main { padding: 40px 0 56px; }
+    .hero {
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: clamp(32px, 6vw, 56px) clamp(24px, 5vw, 48px);
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(40px, 6vw, 64px);
+      line-height: 1.05;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .hero p { margin: 0 auto; max-width: 42rem; color: var(--muted); font-size: 19px; line-height: 1.4211; font-weight: 400; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .panel {
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel#about-mpje {
+      background: var(--card);
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .tab.active { background: var(--text); color: var(--card); border-color: var(--text); }
+    label { display: block; font-size: 12px; margin-bottom: 6px; color: var(--muted); font-weight: 600; letter-spacing: -0.01em; }
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-size: 17px;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); border-color: var(--accent); }
+    .small { color: var(--muted); font-size: 13px; margin: 0; }
+    .hidden { display: none; }
+    .section-title { margin: 0 0 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+    .section-lead { margin: 0 0 16px; color: var(--muted); font-size: 17px; line-height: 1.47; font-weight: 400; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; }
+    .hero .pill-row { justify-content: center; }
+    .pill {
+      display: inline-block;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--muted);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .info-card h4 { margin: 0 0 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.42857; }
+    .info-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .disclaimer { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .plan-note { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
+    .marketing {
+      margin-bottom: 28px;
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .marketing h2 { margin: 0 0 8px; font-size: clamp(32px, 4vw, 48px); font-weight: 600; letter-spacing: -0.03em; }
+    .price {
+      font-size: clamp(28px, 3.5vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 12px 0 16px;
+      color: var(--text);
+    }
+    .marketing .pill-row { justify-content: center; }
+    .marketing .section-lead { margin-left: auto; margin-right: auto; max-width: 36rem; }
+    .marketing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .marketing-card {
+      border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      background: var(--bg);
+      text-align: left;
+    }
+    .marketing-card h4 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .marketing-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.42857;
+    }
+    .flash-promo {
+      margin-bottom: 28px;
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
+    .flash-promo .section-title { font-size: clamp(24px, 3vw, 32px); text-align: left; }
+    .flash-promo-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .flash-promo-copy { flex: 1 1 260px; min-width: 0; }
+    .flash-demo {
+      flex: 0 0 auto;
+      width: 168px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      background: var(--bg);
+      box-shadow: var(--shadow-sm);
+    }
+    .flash-demo .dm-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .flash-demo .dm-line {
+      height: 5px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--grad-a) 35%, var(--border));
+      margin: 5px 0;
+    }
+    .flash-demo .dm-line.short { width: 72%; }
+    .flash-demo .dm-reveal {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    @media (min-width: 960px) {
+      .marketing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .marketing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container bar">
+      <div class="logo">MPJE EASY STUDY</div>
+      <button id="themeToggle" class="btn" type="button">Toggle Theme</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>MPJE EASY STUDY</h1>
+      <p>Returning users can sign in and continue progress. New users can register and go straight to the exam generator page.</p>
+      <div class="pill-row" style="margin-top:10px;">
+        <span class="pill" id="bankSizeBadge">1,280 unique questions available per state</span>
+        <span class="pill">Full access: AI agent + flash cards</span>
+      </div>
+    </section>
+
+    <section class="panel marketing" id="pricing">
+      <h2>Get Full Access</h2>
+      <p class="section-lead">
+        MPJE prep with a large practice bank, scored exams, progress tracking—and with paid plans, an <strong>AI study agent</strong> and <strong>flash card mode</strong>.
+      </p>
+      <p class="price">$35 for 2 Months or $75 Unlimited</p>
+      <div class="pill-row">
+        <span class="pill">1,000+ questions</span>
+        <span class="pill">State-focused practice</span>
+        <span class="pill">AI agent support</span>
+        <span class="pill">Flash cards (2 mo. &amp; unlimited)</span>
+        <span class="pill">Detailed explanations</span>
+        <span class="pill">Progress tracking</span>
+      </div>
+      <div class="marketing-grid">
+        <article class="marketing-card">
+          <h4>Large Question Bank</h4>
+          <p>Practice with over 1,000 MPJE-style questions across high-yield legal topics and state-based scenarios.</p>
+        </article>
+        <article class="marketing-card">
+          <h4>Smart Review</h4>
+          <p>Scored quizzes with answer-by-answer reasoning and topic trends. See where you improve after every attempt.</p>
+        </article>
+        <article class="marketing-card">
+          <h4>AI study agent</h4>
+          <p>
+            Ask for help structuring weak areas, clarifying study focus, and checking your understanding—<strong>included with 2-month and unlimited</strong> plans.
+          </p>
+        </article>
+        <article class="marketing-card">
+          <h4>Plans that fit</h4>
+          <p>
+            <strong>Trial ($3.99 / 3 days):</strong> full quiz generator.<br />
+            <strong>2 months ($35)</strong> or <strong>unlimited ($75):</strong> quiz plus <strong>AI agent</strong> and <strong>flash card</strong> mode.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel flash-promo" id="flash-cards" aria-labelledby="flash-cards-title">
+      <div class="flash-promo-inner">
+        <div class="flash-promo-copy">
+          <h2 class="section-title" id="flash-cards-title">Flash card mode—member benefit</h2>
+          <p class="section-lead" style="margin-bottom:10px;">
+            Once you have <strong>full access</strong> (2-month or unlimited), add <strong>Flash Card Mode</strong> on the practice page: same state-focused prompts, flip to reveal the correct answer and rationale—card by card. Trial includes the full <strong>multiple-choice quiz</strong> so you can practice every topic before upgrading.
+          </p>
+          <p class="small" style="margin:0;">
+            Members can switch to <strong>Exam Mode</strong> anytime for timed, scored review with topic tracking.
+          </p>
+        </div>
+        <div class="flash-demo" aria-hidden="true">
+          <div class="dm-label">Sample card</div>
+          <div class="dm-line"></div>
+          <div class="dm-line short"></div>
+          <div class="dm-line"></div>
+          <div class="dm-reveal">Tap to reveal answer →</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="about-mpje" style="margin-bottom:18px;">
+      <h2 class="section-title">What is the MPJE?</h2>
+      <p class="section-lead">
+        The Multistate Pharmacy Jurisprudence Examination (MPJE) is a pharmacy law exam used by many U.S. boards of pharmacy as part of pharmacist licensure.
+        It combines federal pharmacy law with the laws and rules of the state you select.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Official exam: 120 questions</span>
+        <span class="pill">Time: 2.5 hours</span>
+        <span class="pill">Computer-based</span>
+        <span class="pill">State-specific + federal</span>
+      </div>
+      <div class="info-grid">
+        <article class="panel info-card">
+          <h4>Format</h4>
+          <p>
+            The MPJE is delivered on computer. You answer scenario-based questions that test how you apply law and regulation, not just memorized lists.
+          </p>
+        </article>
+        <article class="panel info-card">
+          <h4>Scoring</h4>
+          <p>
+            Results are reported as a scaled score. Passing is typically discussed as a scaled 75, but always confirm your board’s current requirements.
+          </p>
+        </article>
+        <article class="panel info-card">
+          <h4>What it covers</h4>
+          <p>
+            Topics include licensure and personnel, pharmacist practice, dispensing requirements, and pharmacy operations, including controlled substances and compliance.
+          </p>
+        </article>
+      </div>
+      <h3 class="section-title" style="font-size:17px;">How to prepare</h3>
+      <ul class="info-list">
+        <li>Study your state board rules and statutes alongside federal law (DEA, HIPAA, etc.).</li>
+        <li>Practice with scenario-style questions and state-law nuance.</li>
+        <li>Track weak areas (controlled substances, counseling, transfers, documentation) and repeat until you are consistent.</li>
+      </ul>
+      <p class="disclaimer">
+        Details above reflect commonly published MPJE information. Confirm timing, format, and passing rules with NABP and your board of pharmacy.
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="tabs">
+          <button id="showRegister" class="btn tab active" type="button">Create Account</button>
+          <button id="showLogin" class="btn tab" type="button">Log In</button>
+        </div>
+
+        <form id="registerForm">
+          <label for="regFirst">First Name</label>
+          <input id="regFirst" type="text" required />
+
+          <label for="regLast">Last Name</label>
+          <input id="regLast" type="text" required />
+
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" required />
+
+          <label for="regState">State</label>
+          <select id="regState" required>
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas</option>
+            <option value="fl">Florida</option>
+            <option value="il">Illinois</option>
+            <option value="ok">Oklahoma</option>
+          </select>
+
+          <label for="regPlan">Choose Plan</label>
+          <select id="regPlan" required>
+            <option value="trial">Trial - 3 days ($3.99)</option>
+            <option value="two_month">2 Months Access ($35)</option>
+            <option value="unlimited">Unlimited Access ($75)</option>
+          </select>
+          <p class="plan-note">Trial ($3.99 / 3 days): full multiple-choice quiz practice. <strong>AI agent support</strong> and flash card mode are included with <strong>2-month ($35)</strong> and <strong>unlimited ($75)</strong> plans.</p>
+
+          <label for="regPassword">Password</label>
+          <input id="regPassword" type="password" minlength="6" required />
+
+          <label for="regPasswordConfirm">Confirm Password</label>
+          <input id="regPasswordConfirm" type="password" minlength="6" required />
+
+          <button class="btn btn-main" type="submit">Create Account and Continue</button>
+        </form>
+
+        <form id="loginForm" class="hidden">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" required />
+
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" required />
+
+          <button class="btn btn-main" type="submit">Log In and Continue</button>
+          <label for="upgradePlan" style="margin-top:8px;">Upgrade Plan</label>
+          <select id="upgradePlan">
+            <option value="two_month">2 Months Access ($35)</option>
+            <option value="unlimited">Unlimited Access ($75)</option>
+          </select>
+          <button id="upgradeBtn" class="btn" type="button" style="margin-top:8px;">Upgrade Plan</button>
+        </form>
+      </article>
+
+      <aside class="panel">
+        <h3 style="margin:0 0 8px;">How it works</h3>
+        <p class="small">1) Register a profile once.</p>
+        <p class="small">2) Returning users log in with email + password.</p>
+        <p class="small">3) After auth, you are redirected to the exam generator.</p>
+        <p class="small">4) Your topic-based score history is kept automatically when you use quiz mode.</p>
+        <p class="small">5) 2-month and unlimited members get the <strong>AI study agent</strong> and flash cards; trial users get the full quiz until they upgrade.</p>
+        <p class="small">6) Trial plan: 3 days for $3.99. Paid plans: $35 for 2 months, or $75 unlimited (both include AI agent and flash cards).</p>
+      </aside>
+    </section>
+  </main>
+
+  <script src="theme-rgb.js"></script>
+  <script>
+    const BANK_SIZE_PER_STATE = 1280;
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("mpjeTheme") === "dark") document.body.classList.add("dark");
+    if (window.MPJESTheme) window.MPJESTheme.refresh();
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("mpjeTheme", document.body.classList.contains("dark") ? "dark" : "light");
+      if (window.MPJESTheme) window.MPJESTheme.refresh();
+    });
+    document.getElementById("bankSizeBadge").textContent = `${BANK_SIZE_PER_STATE.toLocaleString()} unique questions available per state`;
+
+    function normalizeEmail(email) { return email.trim().toLowerCase(); }
+    function getUserProfiles() {
+      try { return JSON.parse(localStorage.getItem("mpjeUserProfiles") || "{}"); }
+      catch (e) { return {}; }
+    }
+    function saveUserProfiles(profiles) {
+      localStorage.setItem("mpjeUserProfiles", JSON.stringify(profiles));
+    }
+    function setActiveUser(email) {
+      localStorage.setItem("mpjeActiveUser", email);
+    }
+    function isPlanExpired(user) {
+      if (!user) return true;
+      if (user.plan === "unlimited") return false;
+      if (user.plan === "trial") {
+        if (!user.trialStartAt) return true;
+        const start = new Date(user.trialStartAt).getTime();
+        const now = Date.now();
+        const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+        return elapsedDays > 3;
+      }
+      if (user.plan === "two_month") {
+        if (!user.twoMonthStartAt) return true;
+        const start = new Date(user.twoMonthStartAt).getTime();
+        const now = Date.now();
+        const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+        return elapsedDays > 60;
+      }
+      return true;
+    }
+
+    function capitalizeName(str) {
+      if (!str || typeof str !== "string") return "";
+      return str
+        .trim()
+        .split(/\s+/)
+        .map((word) =>
+          word
+            .split("-")
+            .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ""))
+            .join("-")
+        )
+        .join(" ");
+    }
+
+    const registerForm = document.getElementById("registerForm");
+    const loginForm = document.getElementById("loginForm");
+    const showRegister = document.getElementById("showRegister");
+    const showLogin = document.getElementById("showLogin");
+
+    showRegister.addEventListener("click", () => {
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+      showRegister.classList.add("active");
+      showLogin.classList.remove("active");
+    });
+    showLogin.addEventListener("click", () => {
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+      showLogin.classList.add("active");
+      showRegister.classList.remove("active");
+    });
+
+    registerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const firstName = capitalizeName(document.getElementById("regFirst").value);
+      const lastName = capitalizeName(document.getElementById("regLast").value);
+      const email = normalizeEmail(document.getElementById("regEmail").value);
+      const stateKey = document.getElementById("regState").value;
+      const plan = document.getElementById("regPlan").value;
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regPasswordConfirm").value;
+      if (!firstName || !lastName || !email || !password) return alert("Please complete all fields.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Please enter a valid email.");
+      if (password.length < 6) return alert("Password must be at least 6 characters.");
+      if (password !== confirm) return alert("Passwords do not match.");
+
+      const profiles = getUserProfiles();
+      if (profiles[email]) return alert("Account already exists. Use Log In.");
+      profiles[email] = {
+        firstName,
+        lastName,
+        email,
+        stateKey,
+        password,
+        plan,
+        trialStartAt: plan === "trial" ? new Date().toISOString() : null,
+        twoMonthStartAt: plan === "two_month" ? new Date().toISOString() : null,
+        paidAt: plan === "unlimited" ? new Date().toISOString() : null,
+        createdAt: new Date().toISOString()
+      };
+      saveUserProfiles(profiles);
+      setActiveUser(email);
+      window.location.href = "exam.html";
+    });
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = normalizeEmail(document.getElementById("loginEmail").value);
+      const password = document.getElementById("loginPassword").value;
+      const profiles = getUserProfiles();
+      const user = profiles[email];
+      if (!user) return alert("No account found. Create an account first.");
+      if (!user.password || user.password !== password) return alert("Incorrect password.");
+      if (isPlanExpired(user)) {
+        return alert("Your plan has expired. Choose an upgrade plan (2 months for $35 or unlimited for $75).");
+      }
+      setActiveUser(email);
+      window.location.href = "exam.html";
+    });
+
+    document.getElementById("upgradeBtn").addEventListener("click", () => {
+      const email = normalizeEmail(document.getElementById("loginEmail").value);
+      const password = document.getElementById("loginPassword").value;
+      const profiles = getUserProfiles();
+      const user = profiles[email];
+      if (!user) return alert("Enter your existing email first.");
+      if (!user.password || user.password !== password) return alert("Enter your correct password to upgrade.");
+      const upgradePlan = document.getElementById("upgradePlan").value;
+      profiles[email] = {
+        ...user,
+        plan: upgradePlan,
+        trialStartAt: upgradePlan === "trial" ? new Date().toISOString() : null,
+        twoMonthStartAt: upgradePlan === "two_month" ? new Date().toISOString() : null,
+        paidAt: upgradePlan === "unlimited" ? new Date().toISOString() : null
+      };
+      saveUserProfiles(profiles);
+      setActiveUser(email);
+      alert(`Upgrade successful. You are now on ${upgradePlan === "unlimited" ? "Unlimited ($75)" : "2 Months ($35)"} plan.`);
+      window.location.href = "exam.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" aria-hidden="true">
+  <!-- White shapes for CSS mask (luminance); transparent elsewhere -->
+  <g fill="#ffffff">
+    <!-- Desk top -->
+    <path d="M24 328h512v28H24v-28z"/>
+    <!-- Desk front edge -->
+    <path d="M24 356h512v14H24v-14z"/>
+    <!-- Chair back & seat -->
+    <path d="M88 360V252c0-26 22-48 48-48h12c26 0 48 22 48 48v108H88z"/>
+    <rect x="72" y="348" width="100" height="18" rx="4"/>
+    <!-- Chair base -->
+    <rect x="100" y="364" width="44" height="10" rx="2"/>
+    <!-- Torso leaning over desk -->
+    <path d="M196 248c28-8 56 4 76 28l108 18c32 6 52 28 60 56l8 40-132 14c-24-36-56-68-96-88l-36-20c-12-8-16-32-12-48z"/>
+    <!-- Head -->
+    <ellipse cx="218" cy="188" rx="46" ry="50"/>
+    <!-- Arm / hand on book -->
+    <path d="M268 268l120 8 16 52-128-6-8-54z"/>
+    <!-- Open book on desk -->
+    <path d="M300 302l168-10 12 36-172 14-8-40z"/>
+    <path d="M300 302l8 40-36 6-10-38 38-8z"/>
+    <!-- Page curve hint -->
+    <path d="M372 308c20 8 40 22 52 40l-4 12c-16-18-36-32-58-42l10-10z"/>
+  </g>
+</svg>

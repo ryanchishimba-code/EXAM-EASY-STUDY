@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPJE EASY STUDY | Exam Generator</title>
+  <style>
+    :root {
+      --bg: #fbfbfd;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --card: #ffffff;
+      --border: #d2d2d7;
+      --accent: #0071e3;
+      --accent-text: #ffffff;
+      --grad-a: #0071e3;
+      --grad-b: #42a1ff;
+      --shadow-sm: 0 2px 8px color-mix(in srgb, var(--text) 6%, transparent);
+      --shadow-md: 0 4px 24px color-mix(in srgb, var(--text) 8%, transparent);
+      --radius-lg: 18px;
+      --radius-pill: 980px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      position: relative;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.47059;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: min(200px, 32vh);
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--text);
+      opacity: 0.022;
+      -webkit-mask-image: url("books-background.svg");
+      mask-image: url("books-background.svg");
+      -webkit-mask-size: min(1100px, 160%) auto;
+      mask-size: min(1100px, 160%) auto;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center bottom;
+      mask-position: center bottom;
+    }
+    body.dark::before { opacity: 0.038; }
+    body::after {
+      content: "";
+      position: fixed;
+      right: max(-4%, -24px);
+      bottom: max(-5%, -20px);
+      width: min(540px, 92vw);
+      height: min(360px, 44vh);
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--text);
+      opacity: 0.055;
+      -webkit-mask-image: url("study-silhouette.svg");
+      mask-image: url("study-silhouette.svg");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: right bottom;
+      mask-position: right bottom;
+    }
+    body.dark::after { opacity: 0.1; }
+    main { position: relative; z-index: 1; }
+    .container { width: min(980px, 90%); margin: 0 auto; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: color-mix(in srgb, var(--bg) 72%, transparent);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; min-height: 48px; }
+    .logo { font-size: 21px; font-weight: 600; letter-spacing: -0.022em; color: var(--text); }
+    .btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 20px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .btn:hover { opacity: 0.75; }
+    .btn-main { background: var(--accent); color: var(--accent-text); font-weight: 500; }
+    .btn-main:hover { opacity: 0.88; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    main { padding: 32px 0 48px; }
+    .panel {
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero {
+      border: none;
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.08;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { display: block; font-size: 12px; margin-bottom: 6px; color: var(--muted); font-weight: 600; letter-spacing: -0.01em; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+      border-color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    .question { border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; background: var(--bg); }
+    .option { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 8px 0; cursor: pointer; font-size: 15px; transition: border-color 0.15s ease; }
+    .option:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .results { display: none; margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; background: var(--card); box-shadow: var(--shadow-sm); }
+    .review-list { margin-top: 12px; max-height: 440px; overflow: auto; border-top: 1px solid var(--border); padding-top: 8px; }
+    .review-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 8px 0; background: var(--bg); }
+    .ok { color: #0a8a33; font-weight: 700; }
+    .bad { color: #c73737; font-weight: 700; }
+    .trend-up { color: #0a8a33; font-weight: 700; }
+    .trend-down { color: #c73737; font-weight: 700; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 6px 0 10px;
+    }
+    .progress-wheel {
+      --progress: 0;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--grad-a) calc(var(--progress) * 1%), color-mix(in srgb, var(--grad-b) 70%, var(--border)) 0);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      position: relative;
+    }
+    .progress-wheel::after {
+      content: "";
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      position: absolute;
+    }
+    .progress-wheel .wheel-label {
+      position: relative;
+      z-index: 1;
+      font-weight: 800;
+      font-size: 22px;
+    }
+    .mode-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 8px; }
+    .mode-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; cursor: pointer; }
+    .mode-row input { width: auto; margin: 0; }
+    .time-picker-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+    .time-picker-wheels { display: flex; align-items: flex-end; gap: 4px; }
+    .time-wheel-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .time-wheel-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .time-wheel {
+      --tw-item: 44px;
+      height: calc(var(--tw-item) * 3);
+      width: 76px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-padding-block: var(--tw-item);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      scrollbar-width: thin;
+    }
+    .time-wheel-inner { padding-block: var(--tw-item); }
+    .time-wheel-item {
+      height: var(--tw-item);
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .time-colon { font-size: 28px; font-weight: 600; color: var(--muted); padding-bottom: 10px; }
+    .time-wheel:disabled, .time-wheel.disabled { opacity: 0.45; pointer-events: none; }
+    #examTimerBanner {
+      display: none;
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 92%, var(--bg));
+      font-size: 17px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      position: sticky;
+      top: 8px;
+      z-index: 5;
+    }
+    #examTimerBanner.time-low { border-color: color-mix(in srgb, #c73737 55%, var(--border)); color: #c73737; }
+    body.dark #examTimerBanner.time-low { color: #ff6b6b; }
+    #flashcardDeck { display: none; margin-top: 12px; }
+    .flash-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; }
+    .flash-progress {
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 84%, var(--card));
+      overflow: hidden;
+      margin: 0 0 12px;
+    }
+    .flash-progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+    }
+    .flashcard-wrap { perspective: 1200px; margin-bottom: 10px; }
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      border-radius: 18px;
+      transform-style: preserve-3d;
+      transition: transform 320ms ease;
+      cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      padding: 22px;
+      backface-visibility: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .flash-face.back { transform: rotateY(180deg); }
+    .flash-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .flash-body { font-size: 18px; line-height: 1.5; }
+    .flash-scenario {
+      margin: 0 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--card) 72%, var(--bg));
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .flash-scenario p { margin: 0 0 6px; }
+    .flash-scenario p:last-child { margin-bottom: 0; }
+    .flash-rationale {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .flash-hint { margin: 0 0 8px; text-align: center; }
+    .flash-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container bar">
+      <div class="logo">MPJE EASY STUDY</div>
+      <div class="btn-row">
+        <button id="themeToggle" class="btn" type="button">Toggle Theme</button>
+        <button id="logoutBtn" class="btn" type="button">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel hero">
+      <h1 id="welcomeTitle">Welcome</h1>
+      <p id="greetingMessage" class="muted" style="margin:0 0 8px;"></p>
+      <p id="planMessage" class="muted" style="margin:0 0 8px;"></p>
+      <p id="trialCountdown" class="muted" style="margin:0 0 8px; font-weight:700;"></p>
+      <p class="muted">Enter your weak areas and generate a state-focused practice exam (40 to 120 questions).</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid">
+        <div>
+          <label for="stateSelect">State Focus</label>
+          <select id="stateSelect">
+            <option value="ca">California</option>
+            <option value="ny">New York</option>
+            <option value="tx">Texas</option>
+            <option value="fl">Florida</option>
+            <option value="il">Illinois</option>
+            <option value="ok">Oklahoma</option>
+          </select>
+        </div>
+        <div>
+          <label for="qCount">Question Count</label>
+          <select id="qCount">
+            <option value="40">40</option>
+            <option value="50">50</option>
+            <option value="60">60</option>
+            <option value="70">70</option>
+            <option value="80">80</option>
+            <option value="90">90</option>
+            <option value="100">100</option>
+            <option value="110">110</option>
+            <option value="120" selected>120</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="studyInput">Text Input (weak areas, topics, goals)</label>
+          <textarea id="studyInput" rows="4" placeholder="Example: controlled refills, counseling rules, state recordkeeping"></textarea>
+        </div>
+        <div>
+          <label for="mixInfo">Auto Mix from Text</label>
+          <input id="mixInfo" type="text" value="Not generated yet." readonly />
+        </div>
+        <div class="full">
+          <span class="muted" style="display:block;margin-bottom:6px;">Study mode</span>
+          <div class="mode-row">
+            <label><input type="radio" name="studyMode" value="quiz" checked /> Exam Mode (multiple choice)</label>
+            <label id="flashModeLabel"><input type="radio" name="studyMode" value="flashcards" id="flashModeRadio" /> Flash Card Mode</label>
+          </div>
+          <p class="muted" id="flashGateNote" style="display:none;margin:8px 0 0;font-size:13px;"></p>
+        </div>
+        <div class="full" id="examTimePickerWrap">
+          <label for="hoursWheel">Exam time limit (Exam Mode)</label>
+          <p class="muted" style="margin:0 0 10px;font-size:13px;">Scroll the wheels to set your allotted time (up to 3 hours). The timer starts when you generate the exam.</p>
+          <div class="time-picker-row">
+            <div class="time-picker-wheels">
+              <div class="time-wheel-col">
+                <span class="time-wheel-label" id="hoursWheelLabel">Hours</span>
+                <div class="time-wheel" id="hoursWheel" tabindex="0" aria-labelledby="hoursWheelLabel" role="listbox"></div>
+              </div>
+              <span class="time-colon" aria-hidden="true">:</span>
+              <div class="time-wheel-col">
+                <span class="time-wheel-label" id="minutesWheelLabel">Min</span>
+                <div class="time-wheel" id="minutesWheel" tabindex="0" aria-labelledby="minutesWheelLabel" role="listbox"></div>
+              </div>
+            </div>
+            <p class="muted" id="timePickerSummary" style="margin:0 0 6px;align-self:center;">Selected: 2 h 30 m (150 min)</p>
+          </div>
+        </div>
+        <div class="full">
+          <button id="generateBtn" class="btn btn-main" type="button">Generate / Regenerate Exam</button>
+        </div>
+      </div>
+      <p class="muted" id="quizMeta">No exam generated yet.</p>
+      <div id="examTimerBanner" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="progressPanel" class="panel" style="display:none;"></div>
+      <form id="quizForm"></form>
+      <div id="flashcardDeck" aria-live="polite"></div>
+      <button id="submitBtn" class="btn btn-main" type="button" style="display:none;">Submit Answers</button>
+      <div id="resultBox" class="results"></div>
+    </section>
+  </main>
+
+  <script src="theme-rgb.js"></script>
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("mpjeTheme") === "dark") document.body.classList.add("dark");
+    if (window.MPJESTheme) window.MPJESTheme.refresh();
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("mpjeTheme", document.body.classList.contains("dark") ? "dark" : "light");
+      if (window.MPJESTheme) window.MPJESTheme.refresh();
+    });
+
+    function normalizeEmail(email) { return email.trim().toLowerCase(); }
+    function getUserProfiles() { try { return JSON.parse(localStorage.getItem("mpjeUserProfiles") || "{}"); } catch (e) { return {}; } }
+    function getAttemptHistory() { try { return JSON.parse(localStorage.getItem("mpjeAttemptHistory") || "{}"); } catch (e) { return {}; } }
+    function saveAttemptHistory(history) { localStorage.setItem("mpjeAttemptHistory", JSON.stringify(history)); }
+    function getUserAttempts(email) { const h = getAttemptHistory(); return h[email] || []; }
+    function saveAttemptForUser(email, attempt) {
+      const h = getAttemptHistory();
+      if (!h[email]) h[email] = [];
+      h[email].push(attempt);
+      saveAttemptHistory(h);
+    }
+
+    function isTrialExpired(user) {
+      if (!user || user.plan !== "trial") return false;
+      if (!user.trialStartAt) return true;
+      const start = new Date(user.trialStartAt).getTime();
+      const now = Date.now();
+      const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+      return elapsedDays > 3;
+    }
+    function isTwoMonthExpired(user) {
+      if (!user || user.plan !== "two_month") return false;
+      if (!user.twoMonthStartAt) return true;
+      const start = new Date(user.twoMonthStartAt).getTime();
+      const now = Date.now();
+      const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+      return elapsedDays > 60;
+    }
+    function isPlanExpired(user) {
+      if (!user) return true;
+      if (user.plan === "unlimited") return false;
+      if (user.plan === "trial") return isTrialExpired(user);
+      if (user.plan === "two_month") return isTwoMonthExpired(user);
+      return true;
+    }
+    function getTrialDaysLeft(user) {
+      if (!user || user.plan !== "trial" || !user.trialStartAt) return 0;
+      const start = new Date(user.trialStartAt).getTime();
+      const now = Date.now();
+      const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+      return Math.max(0, Math.ceil(3 - elapsedDays));
+    }
+    function getTrialMsRemaining(user) {
+      if (!user || user.plan !== "trial" || !user.trialStartAt) return 0;
+      const start = new Date(user.trialStartAt).getTime();
+      const end = start + (3 * 24 * 60 * 60 * 1000);
+      return Math.max(0, end - Date.now());
+    }
+    function getTwoMonthDaysLeft(user) {
+      if (!user || user.plan !== "two_month" || !user.twoMonthStartAt) return 0;
+      const start = new Date(user.twoMonthStartAt).getTime();
+      const now = Date.now();
+      const elapsedDays = (now - start) / (1000 * 60 * 60 * 24);
+      return Math.max(0, Math.ceil(60 - elapsedDays));
+    }
+    function formatDuration(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const hh = String(hours).padStart(2, "0");
+      const mm = String(minutes).padStart(2, "0");
+      const ss = String(seconds).padStart(2, "0");
+      return `${days}d ${hh}h ${mm}m ${ss}s`;
+    }
+
+    const activeEmail = normalizeEmail(localStorage.getItem("mpjeActiveUser") || "");
+    const profiles = getUserProfiles();
+    const activeProfile = profiles[activeEmail];
+    if (!activeEmail || !activeProfile) window.location.href = "index.html";
+    if (isPlanExpired(activeProfile)) {
+      localStorage.removeItem("mpjeActiveUser");
+      window.location.href = "index.html";
+    }
+
+    function capitalizeName(str) {
+      if (!str || typeof str !== "string") return "";
+      return str
+        .trim()
+        .split(/\s+/)
+        .map((word) =>
+          word
+            .split("-")
+            .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ""))
+            .join("-")
+        )
+        .join(" ");
+    }
+
+    const displayFirst = capitalizeName(activeProfile.firstName);
+    const displayLast = capitalizeName(activeProfile.lastName);
+    document.getElementById("welcomeTitle").textContent = `Welcome, ${displayFirst} ${displayLast}`;
+    function getGreetingByTime() {
+      const hour = new Date().getHours();
+      if (hour < 12) return "Good morning";
+      if (hour < 18) return "Good afternoon";
+      return "Good evening";
+    }
+    document.getElementById("greetingMessage").textContent =
+      `${getGreetingByTime()}, ${displayFirst}. You are doing great - every question you practice brings you closer to passing the MPJE.`;
+    if (activeProfile.plan === "unlimited") {
+      document.getElementById("planMessage").textContent = "Plan: Unlimited access active ($75). Flash card mode included.";
+      document.getElementById("trialCountdown").textContent = "";
+    } else if (activeProfile.plan === "two_month") {
+      const daysLeft = getTwoMonthDaysLeft(activeProfile);
+      document.getElementById("planMessage").textContent = `Plan: 2 Months Access ($35) (${daysLeft} day${daysLeft === 1 ? "" : "s"} left). Flash card mode included.`;
+      document.getElementById("trialCountdown").textContent = "";
+    } else {
+      const daysLeft = getTrialDaysLeft(activeProfile);
+      document.getElementById("planMessage").textContent = `Plan: 3-day trial ($3.99) (${daysLeft} day${daysLeft === 1 ? "" : "s"} left). Full quiz included; flash cards unlock with 2-month ($35) or unlimited ($75).`;
+      const countdownEl = document.getElementById("trialCountdown");
+      const updateCountdown = () => {
+        const remaining = getTrialMsRemaining(activeProfile);
+        if (remaining <= 0) {
+          countdownEl.textContent = "Trial expired. Redirecting to login...";
+          localStorage.removeItem("mpjeActiveUser");
+          setTimeout(() => { window.location.href = "index.html"; }, 900);
+          return;
+        }
+        countdownEl.textContent = `Trial countdown: ${formatDuration(remaining)} remaining`;
+      };
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+    if (activeProfile.stateKey) document.getElementById("stateSelect").value = activeProfile.stateKey;
+
+    function canUseFlashcards() {
+      return activeProfile.plan === "two_month" || activeProfile.plan === "unlimited";
+    }
+
+    function setupStudyModeUI() {
+      const flashRadio = document.getElementById("flashModeRadio");
+      const quizRadio = document.querySelector('input[name="studyMode"][value="quiz"]');
+      const note = document.getElementById("flashGateNote");
+      const label = document.getElementById("flashModeLabel");
+      if (!flashRadio || !quizRadio || !note) return;
+      if (!canUseFlashcards()) {
+        flashRadio.disabled = true;
+        flashRadio.checked = false;
+        quizRadio.checked = true;
+        localStorage.setItem("mpjeStudyMode", "quiz");
+        label.style.opacity = "0.72";
+        label.title = "Flash card mode is included with 2-month or unlimited membership.";
+        note.style.display = "block";
+        note.textContent =
+          "Flash card mode is a benefit of 2-month ($35) and unlimited ($75) plans. Your trial includes the full multiple-choice quiz. Upgrade from the login page to unlock flash cards.";
+      } else {
+        flashRadio.disabled = false;
+        label.style.opacity = "";
+        label.title = "";
+        note.style.display = "none";
+        const saved = localStorage.getItem("mpjeStudyMode");
+        if (saved === "flashcards") {
+          flashRadio.checked = true;
+          quizRadio.checked = false;
+        } else {
+          quizRadio.checked = true;
+          flashRadio.checked = false;
+        }
+      }
+    }
+    setupStudyModeUI();
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("mpjeActiveUser");
+      window.location.href = "index.html";
+    });
+
+    const stateRules = {
+      ca: { name: "California", topics: ["labeling", "PIC requirements", "technician ratio", "consultation"] },
+      ny: { name: "New York", topics: ["e-prescribing", "monitoring checks", "immunization", "emergency refills"] },
+      tx: { name: "Texas", topics: ["inventory", "remote verification", "delegation", "retention"] },
+      fl: { name: "Florida", topics: ["permits", "dispensing documentation", "immunization protocols", "QA"] },
+      il: { name: "Illinois", topics: ["collaborative practice", "license renewal", "records", "patient rights"] },
+      ok: { name: "Oklahoma", topics: ["dangerous drugs", "PIC/permit duties", "controlled refill controls", "inspection readiness"] }
+    };
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const bankCache = {};
+
+    function sampleUnique(arr, n) {
+      return shuffle(arr).slice(0, Math.min(n, arr.length));
+    }
+
+    function buildStateBank(stateKey) {
+      const state = stateRules[stateKey];
+      const generic = [];
+      const stateSpecific = [];
+      const ktype = [];
+
+      const settings = ["community pharmacy", "hospital outpatient pharmacy", "mail service operation", "long-term care setting"];
+      const events = ["received an incomplete prescription", "identified a controlled-substance red flag", "noticed a documentation gap", "received a transfer request", "processed an emergency refill request", "handled a counseling refusal", "verified technician workflow", "prepared for inspection", "reviewed a suspicious early refill", "handled an e-prescribing exception", "processed a compounding request", "reviewed a medication error report", "processed an immunization workflow", "audited controlled records", "reviewed a verbal order", "managed a refill-too-soon alert", "reviewed delegated tasks", "handled an inventory discrepancy", "prepared a return-to-stock", "processed a prior authorization delay"];
+      const legalAngles = ["federal requirements", "patient safety duty", "documentation standards", "board compliance expectations", "controlled substance safeguards", "professional accountability", "inspection readiness", "privacy and confidentiality", "delegation limits", "prescriber verification standards"];
+
+      let idCounter = 1;
+      settings.forEach((setting) => {
+        events.forEach((event) => {
+          legalAngles.forEach((angle) => {
+            generic.push({
+              id: `gen-${stateKey}-${idCounter++}`,
+              type: "single",
+              category: "General Law",
+              text: `In a ${setting}, a pharmacist ${event}. Which action is most appropriate under ${angle}?`,
+              options: [
+                "Proceed first and correct records later to avoid delays",
+                "Pause dispensing, verify legal requirements, and document the resolution before proceeding",
+                "Delegate final legal judgment to non-pharmacist staff",
+                "Use local custom if legal guidance appears unclear"
+              ],
+              answer: 1,
+              rationale: "The safest legal approach is to verify requirements and document actions before dispensing when compliance or safety concerns exist."
+            });
+          });
+        });
+      });
+
+      const stateContexts = ["new prescription intake", "refill authorization", "controlled transfer handling", "inspection preparation", "patient counseling workflow", "technician supervision", "inventory controls", "record retention review", "immunization workflow", "permit and PIC responsibility"];
+      state.topics.forEach((topic) => {
+        stateContexts.forEach((context) => {
+          for (let i = 1; i <= 8; i += 1) {
+            stateSpecific.push({
+              id: `st-${stateKey}-${topic.replace(/\s+/g, "-")}-${context.replace(/\s+/g, "-")}-${i}`,
+              type: "single",
+              category: `${state.name} Law`,
+              text: `(${state.name}) In ${context}, which response best aligns with ${topic} requirements? Scenario variant ${i}.`,
+              options: [
+                "Ignore state-specific nuance if federal law is silent",
+                "Apply current board rule, verify required conditions, and create complete documentation",
+                "Use undocumented workflow shortcuts if staffing is limited",
+                "Allow unlicensed team members to finalize legal decisions"
+              ],
+              answer: 1,
+              rationale: `State-law questions are best answered by applying current ${state.name} board requirements with complete documentation and pharmacist oversight.`
+            });
+          }
+        });
+      });
+
+      const kStems = [
+        "Which statements are most consistent with legal and safety practice?",
+        "Which statements best reflect pharmacist legal accountability?",
+        "Which statements align with controlled-substance compliance?",
+        "Which statements align with documentation and audit readiness?",
+        "Which statements align with lawful delegation and supervision?"
+      ];
+      const kTrue = [
+        "Applicable law and board rules should be verified before final dispensing decisions.",
+        "High-risk situations should be documented and resolved before product release.",
+        "When laws conflict, stricter applicable standards should guide action."
+      ];
+      const kFalse = [
+        "Workflow delays justify bypassing required legal steps.",
+        "Counseling and legal checks can always be delegated to non-pharmacist staff.",
+        "Documentation can be omitted if the pharmacist is confident in memory."
+      ];
+      const comboOptions = ["I only", "II only", "III only", "I and III only", "I, II, and III"];
+
+      state.topics.forEach((topic) => {
+        kStems.forEach((stem) => {
+          for (let i = 1; i <= 8; i += 1) {
+            const trueA = kTrue[(i + 0) % kTrue.length];
+            const falseB = kFalse[(i + 1) % kFalse.length];
+            const trueC = `(${state.name}) ${topic} requirements should be interpreted using current board guidance and documented policy.`;
+            ktype.push({
+              id: `kt-${stateKey}-${topic.replace(/\s+/g, "-")}-${i}`,
+              type: "ktype",
+              category: "K-Type Logic",
+              text: `(${state.name}) ${stem} Topic focus: ${topic}. Variant ${i}.`,
+              statements: [trueA, falseB, trueC],
+              options: comboOptions,
+              answer: 3,
+              rationale: "Statements I and III are correct because they reflect legal verification and state-specific compliance; statement II is incorrect."
+            });
+          }
+        });
+      });
+
+      return {
+        all: [...generic, ...stateSpecific, ...ktype],
+        generic,
+        stateSpecific,
+        ktype
+      };
+    }
+
+    function getStateBank(stateKey) {
+      if (!bankCache[stateKey]) bankCache[stateKey] = buildStateBank(stateKey);
+      return bankCache[stateKey];
+    }
+
+    function deriveExamConfigFromText(text) {
+      const input = text.toLowerCase();
+      let mix = 70;
+      let kMix = 20;
+      if (input.includes("state") || input.includes("board") || input.includes("oklahoma")) mix = 50;
+      else if (input.includes("controlled") || input.includes("dispensing")) mix = 60;
+      if (input.includes("k type") || input.includes("k-type") || input.includes("combination")) kMix = 30;
+      else if (input.includes("basic") || input.includes("quick")) kMix = 10;
+      return { mix, kMix };
+    }
+
+    function buildExam(total, mix, stateKey, kMix) {
+      const bank = getStateBank(stateKey);
+      const kCount = Math.round((kMix / 100) * total);
+      const nonK = total - kCount;
+      const genericCount = Math.round((mix / 100) * nonK);
+      const stateCount = nonK - genericCount;
+      const q = [
+        ...sampleUnique(bank.generic, genericCount),
+        ...sampleUnique(bank.stateSpecific, stateCount),
+        ...sampleUnique(bank.ktype, kCount)
+      ];
+      return shuffle(q).map((item, idx) => ({ ...item, id: `q${idx + 1}` }));
+    }
+
+    function computeCategoryAverages(attempts) {
+      const bucket = {};
+      attempts.forEach((attempt) => {
+        Object.entries(attempt.categoryStats || {}).forEach(([name, stats]) => {
+          if (!bucket[name]) bucket[name] = { correct: 0, total: 0 };
+          bucket[name].correct += stats.correct;
+          bucket[name].total += stats.total;
+        });
+      });
+      return Object.entries(bucket).map(([name, stats]) => ({
+        name,
+        pct: stats.total ? Math.round((stats.correct / stats.total) * 100) : 0
+      })).sort((a, b) => b.pct - a.pct);
+    }
+
+    function renderProgressPanel(email) {
+      const panel = document.getElementById("progressPanel");
+      const attempts = getUserAttempts(email);
+      if (!attempts.length) {
+        panel.style.display = "block";
+        panel.innerHTML = "<h3 style='margin:0 0 6px;'>Progress Tracker</h3><p class='muted' style='margin:0;'>No attempts yet. Complete your first exam to start tracking by topic.</p>";
+        return;
+      }
+      const latest = attempts[attempts.length - 1];
+      const previous = attempts.length > 1 ? attempts[attempts.length - 2] : null;
+      const delta = previous ? latest.score - previous.score : 0;
+      const deltaText = previous
+        ? `<span class="${delta >= 0 ? "trend-up" : "trend-down"}">${delta >= 0 ? "+" : ""}${delta}% vs previous</span>`
+        : "<span class='muted'>First recorded attempt</span>";
+      const avgScore = Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / attempts.length);
+      const categoryAverages = computeCategoryAverages(attempts).map((c) => `<li>${c.name}: ${c.pct}% average</li>`).join("");
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <h3 style="margin:0 0 6px;">Progress Tracker</h3>
+        <div class="progress-wrap">
+          <div class="progress-wheel" style="--progress:${avgScore};">
+            <span class="wheel-label">${avgScore}%</span>
+          </div>
+          <div>
+            <p style="margin:0 0 4px;">Latest score: <strong>${latest.score}%</strong></p>
+            <p style="margin:0 0 4px;">Overall average: <strong>${avgScore}%</strong></p>
+            <p style="margin:0;">${deltaText}</p>
+          </div>
+        </div>
+        <p style="margin:0 0 4px;"><strong>Topic Performance Trends</strong></p>
+        <ul style="margin:0 0 0 18px;">${categoryAverages}</ul>
+      `;
+    }
+
+    function getStudyMode() {
+      if (!canUseFlashcards()) return "quiz";
+      const r = document.querySelector('input[name="studyMode"]:checked');
+      return r && r.value === "flashcards" ? "flashcards" : "quiz";
+    }
+
+    function hashFromString(input) {
+      let h = 0;
+      for (let i = 0; i < input.length; i += 1) h = ((h << 5) - h) + input.charCodeAt(i);
+      return Math.abs(h);
+    }
+
+    function pickByHash(arr, hash, step) {
+      return arr[(hash + step) % arr.length];
+    }
+
+    function buildFlashScenario(q) {
+      const currentStateKey = document.getElementById("stateSelect").value;
+      const state = stateRules[currentStateKey];
+      const stateName = state ? state.name : "your state";
+      const hash = hashFromString(`${q.id}-${q.text}`);
+      const names = ["J. Patel", "M. Johnson", "A. Chen", "R. Lopez", "K. Nguyen", "S. Brown", "T. Walker", "D. Evans"];
+      const meds = ["oxycodone 5 mg", "amphetamine salts 10 mg", "warfarin 5 mg", "insulin glargine", "alprazolam 0.5 mg", "buprenorphine/naloxone"];
+      const issues = [
+        "the e-prescription is missing one required legal element",
+        "the patient requests an early refill and reports travel plans",
+        "the prescriber office cannot be reached immediately for clarification",
+        "the PDMP check and profile history appear inconsistent",
+        "a technician escalates a potential documentation gap before final verification",
+        "the pharmacist notices a conflict between workflow speed and a required legal check"
+      ];
+      const settings = ["community pharmacy", "hospital outpatient pharmacy", "mail-service pharmacy", "long-term care pharmacy"];
+      const patientName = pickByHash(names, hash, 1);
+      const med = pickByHash(meds, hash, 2);
+      const issue = pickByHash(issues, hash, 3);
+      const setting = pickByHash(settings, hash, 4);
+      const age = 22 + (hash % 53);
+      const day = (hash % 27) + 1;
+
+      if (q.type === "ktype") {
+        return `
+          <div class="flash-scenario">
+            <p><strong>Scenario:</strong> In a ${setting} in ${stateName}, pharmacist ${patientName} reviews a legal-compliance question during a ${med} verification for a ${age}-year-old patient.</p>
+            <p>The team must decide which statements are legally defensible before product release and documentation sign-off.</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="flash-scenario">
+          <p><strong>Scenario:</strong> In a ${setting} in ${stateName}, patient ${patientName} (${age}) presents on day ${day} of therapy for ${med}.</p>
+          <p>During verification, ${issue}. The pharmacist must choose the most legally appropriate next step.</p>
+        </div>
+      `;
+    }
+
+    let flashIndex = 0;
+
+    function renderFlashcardSlide() {
+      const deck = document.getElementById("flashcardDeck");
+      if (!currentExam.length) return;
+      const q = currentExam[flashIndex];
+      const statements = q.type === "ktype"
+        ? `<div class="muted" style="margin-top:12px;">I. ${q.statements[0]}<br>II. ${q.statements[1]}<br>III. ${q.statements[2]}</div>`
+        : "";
+      const correctLabel = q.options[q.answer];
+      const scenario = buildFlashScenario(q);
+      const progress = Math.round(((flashIndex + 1) / currentExam.length) * 100);
+      deck.innerHTML = `
+        <div class="flash-top">
+          <p class="muted" style="margin:0;">Card ${flashIndex + 1} of ${currentExam.length}${q.category ? " · " + q.category : ""}</p>
+          <p class="muted" style="margin:0;">${progress}%</p>
+        </div>
+        <div class="flash-progress"><div class="flash-progress-fill" style="width:${progress}%;"></div></div>
+        <div class="flashcard-wrap">
+          <button type="button" class="flashcard" id="flashcardBox" aria-label="Flip flash card">
+            <div class="flash-face front">
+              <div class="flash-label">Question</div>
+              <div class="flash-body">${scenario}${q.text}${statements}</div>
+            </div>
+            <div class="flash-face back">
+              <div class="flash-label">Answer</div>
+              <div class="flash-body"><strong>${correctLabel}</strong></div>
+              <div class="flash-rationale">${q.rationale || "Apply legal hierarchy and patient safety standards."}</div>
+            </div>
+          </button>
+        </div>
+        <p class="muted flash-hint">Tap the card to flip</p>
+        <div class="flash-nav">
+          <button type="button" class="btn" id="flashFlipBtn">Flip Card</button>
+          <button type="button" class="btn" id="flashPrevBtn" ${flashIndex === 0 ? "disabled" : ""}>Previous</button>
+          <button type="button" class="btn" id="flashNextBtn" ${flashIndex >= currentExam.length - 1 ? "disabled" : ""}>Next</button>
+          <div class="muted" style="display:flex;align-items:center;padding:0 4px;">Quizlet-style front/back learning</div>
+        </div>
+      `;
+      const card = document.getElementById("flashcardBox");
+      const flipBtn = document.getElementById("flashFlipBtn");
+      const flipCard = () => {
+        card.classList.toggle("flipped");
+        flipBtn.textContent = card.classList.contains("flipped") ? "Show Question" : "Flip Card";
+      };
+      card.addEventListener("click", flipCard);
+      flipBtn.addEventListener("click", flipCard);
+      document.getElementById("flashPrevBtn").addEventListener("click", () => {
+        if (flashIndex > 0) {
+          flashIndex -= 1;
+          renderFlashcardSlide();
+        }
+      });
+      document.getElementById("flashNextBtn").addEventListener("click", () => {
+        if (flashIndex < currentExam.length - 1) {
+          flashIndex += 1;
+          renderFlashcardSlide();
+        }
+      });
+    }
+
+    function renderQuizExam(questions) {
+      const quizForm = document.getElementById("quizForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const deck = document.getElementById("flashcardDeck");
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "none";
+      resultBox.innerHTML = "";
+      deck.style.display = "none";
+      deck.innerHTML = "";
+      quizForm.style.display = "block";
+      quizForm.innerHTML = "";
+      questions.forEach((q, i) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "question";
+        const statements = q.type === "ktype"
+          ? `<div class="muted">I. ${q.statements[0]}<br>II. ${q.statements[1]}<br>III. ${q.statements[2]}</div>`
+          : "";
+        const options = q.options.map((opt, idx) => `<label class="option"><input type="radio" name="${q.id}" value="${idx}" /> ${opt}</label>`).join("");
+        wrapper.innerHTML = `<p><strong>${i + 1}.</strong> ${q.text}</p>${statements}${options}`;
+        quizForm.appendChild(wrapper);
+      });
+      submitBtn.style.display = "block";
+    }
+
+    function renderFlashcardExam() {
+      const quizForm = document.getElementById("quizForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const deck = document.getElementById("flashcardDeck");
+      const resultBox = document.getElementById("resultBox");
+      quizForm.style.display = "none";
+      quizForm.innerHTML = "";
+      submitBtn.style.display = "none";
+      resultBox.style.display = "none";
+      resultBox.innerHTML = "";
+      deck.style.display = "block";
+      flashIndex = 0;
+      renderFlashcardSlide();
+    }
+
+    function renderExam(questions, stateName, mix, kMix, bankSize) {
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "none";
+      resultBox.innerHTML = "";
+      let meta = `Generated ${questions.length} questions for ${stateName} (${mix}% generic in non-K items, ${kMix}% K-type).`;
+      if (getStudyMode() === "flashcards") {
+        meta += " Flash card mode: reveal answers only—use Exam Mode to submit and score.";
+      }
+      if (typeof bankSize === "number") {
+        meta += ` | Question bank available: ${bankSize} unique questions.`;
+      }
+      document.getElementById("quizMeta").textContent = meta;
+      if (getStudyMode() === "flashcards") {
+        clearExamTimer();
+        renderFlashcardExam();
+      } else {
+        renderQuizExam(questions);
+      }
+    }
+
+    function refreshStudyViewFromCurrent() {
+      if (!currentExam.length) return;
+      const stateKey = document.getElementById("stateSelect").value;
+      const cfg = deriveExamConfigFromText(document.getElementById("studyInput").value.trim());
+      const bank = getStateBank(stateKey);
+      renderExam(currentExam, stateRules[stateKey].name, cfg.mix, cfg.kMix, bank.all.length);
+    }
+
+    const TW_ITEM = 44;
+    const MAX_EXAM_MIN = 180;
+    let examTimerId = null;
+    let examSecondsLeft = 0;
+
+    function formatCountdown(totalSec) {
+      const sec = Math.max(0, totalSec);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getCenteredWheelValue(wheel) {
+      const items = wheel.querySelectorAll(".time-wheel-item");
+      if (!items.length) return 0;
+      const mid = wheel.getBoundingClientRect().top + wheel.clientHeight / 2;
+      let best = 0;
+      let bestD = Infinity;
+      items.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const c = r.top + r.height / 2;
+        const d = Math.abs(c - mid);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      return Number(items[best].dataset.value);
+    }
+
+    function scrollWheelToValue(wheel, value) {
+      const el = wheel.querySelector(`.time-wheel-item[data-value="${value}"]`);
+      if (!el) return;
+      const top = el.offsetTop - wheel.clientHeight / 2 + el.offsetHeight / 2;
+      wheel.scrollTop = Math.max(0, Math.min(top, wheel.scrollHeight - wheel.clientHeight));
+    }
+
+    function buildHourWheelHTML() {
+      return `<div class="time-wheel-inner">${[0, 1, 2, 3].map((h) => `<div class="time-wheel-item" data-value="${h}" role="option">${h}</div>`).join("")}</div>`;
+    }
+
+    function buildMinuteWheelHTML(maxMinInclusive) {
+      const n = Math.max(0, Math.min(59, maxMinInclusive));
+      const parts = [];
+      for (let i = 0; i <= n; i += 1) {
+        parts.push(`<div class="time-wheel-item" data-value="${i}" role="option">${String(i).padStart(2, "0")}</div>`);
+      }
+      return `<div class="time-wheel-inner">${parts.join("")}</div>`;
+    }
+
+    function getTotalExamMinutesFromWheels() {
+      const hEl = document.getElementById("hoursWheel");
+      const mEl = document.getElementById("minutesWheel");
+      if (!hEl || !mEl) return 90;
+      const h = getCenteredWheelValue(hEl);
+      let m = getCenteredWheelValue(mEl);
+      if (h >= 3) m = 0;
+      const total = h * 60 + m;
+      return Math.min(MAX_EXAM_MIN, Math.max(1, total));
+    }
+
+    function updateTimePickerSummary() {
+      const el = document.getElementById("timePickerSummary");
+      if (!el) return;
+      const min = getTotalExamMinutesFromWheels();
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      el.textContent = `Selected: ${h} h ${m} m (${min} min total, max ${MAX_EXAM_MIN} min)`;
+      try {
+        localStorage.setItem("mpjeExamTotalMinutes", String(min));
+      } catch (e) { /* ignore */ }
+    }
+
+    function onMinuteWheelNeedsRebuild() {
+      const h = getCenteredWheelValue(document.getElementById("hoursWheel"));
+      const mWheel = document.getElementById("minutesWheel");
+      const prev = getCenteredWheelValue(mWheel);
+      const maxM = h === 3 ? 0 : 59;
+      mWheel.innerHTML = buildMinuteWheelHTML(maxM);
+      const next = Math.min(prev, maxM);
+      scrollWheelToValue(mWheel, next);
+      updateTimePickerSummary();
+    }
+
+    function attachWheelScroll(wheel, onSettle) {
+      let t = null;
+      const settle = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          onSettle();
+          updateTimePickerSummary();
+        }, 80);
+      };
+      wheel.addEventListener("scroll", settle, { passive: true });
+      wheel.addEventListener("scrollend", settle);
+    }
+
+    function updateExamTimeRowVisibility() {
+      const wrap = document.getElementById("examTimePickerWrap");
+      if (!wrap) return;
+      wrap.style.display = getStudyMode() === "quiz" ? "" : "none";
+    }
+
+    function initExamTimeWheels() {
+      const hWheel = document.getElementById("hoursWheel");
+      const mWheel = document.getElementById("minutesWheel");
+      if (!hWheel || !mWheel) return;
+      hWheel.innerHTML = buildHourWheelHTML();
+      let saved = 150;
+      try {
+        const raw = localStorage.getItem("mpjeExamTotalMinutes");
+        if (raw) saved = Math.min(MAX_EXAM_MIN, Math.max(1, Number(raw)));
+      } catch (e) { /* ignore */ }
+      const sh = Math.min(3, Math.floor(saved / 60));
+      const sm = sh === 3 ? 0 : saved - sh * 60;
+      scrollWheelToValue(hWheel, sh);
+      mWheel.innerHTML = buildMinuteWheelHTML(sh === 3 ? 0 : 59);
+      scrollWheelToValue(mWheel, sm);
+      attachWheelScroll(hWheel, () => {
+        onMinuteWheelNeedsRebuild();
+      });
+      attachWheelScroll(mWheel, () => {});
+      updateTimePickerSummary();
+      updateExamTimeRowVisibility();
+    }
+
+    function setTimePickerDisabled(disabled) {
+      const wrap = document.getElementById("examTimePickerWrap");
+      const h = document.getElementById("hoursWheel");
+      const m = document.getElementById("minutesWheel");
+      if (wrap) wrap.style.opacity = disabled ? "0.55" : "";
+      if (wrap) wrap.style.pointerEvents = disabled ? "none" : "";
+      if (h) h.toggleAttribute("disabled", disabled);
+      if (m) m.toggleAttribute("disabled", disabled);
+    }
+
+    function clearExamTimer() {
+      if (examTimerId) {
+        clearInterval(examTimerId);
+        examTimerId = null;
+      }
+      examSecondsLeft = 0;
+      const ban = document.getElementById("examTimerBanner");
+      if (ban) {
+        ban.style.display = "none";
+        ban.textContent = "";
+        ban.classList.remove("time-low");
+      }
+      setTimePickerDisabled(false);
+    }
+
+    function updateExamTimerBanner() {
+      const ban = document.getElementById("examTimerBanner");
+      if (!ban) return;
+      if (examSecondsLeft <= 0 || getStudyMode() !== "quiz" || !currentExam.length) {
+        ban.style.display = "none";
+        return;
+      }
+      ban.style.display = "block";
+      ban.textContent = `Time remaining: ${formatCountdown(examSecondsLeft)}`;
+      ban.classList.toggle("time-low", examSecondsLeft <= 300);
+    }
+
+    function startExamTimer() {
+      clearExamTimer();
+      if (getStudyMode() !== "quiz" || !currentExam.length) return;
+      let min = getTotalExamMinutesFromWheels();
+      if (min < 1) min = 1;
+      examSecondsLeft = min * 60;
+      setTimePickerDisabled(true);
+      updateExamTimerBanner();
+      examTimerId = setInterval(() => {
+        examSecondsLeft -= 1;
+        if (examSecondsLeft <= 0) {
+          examSecondsLeft = 0;
+          clearInterval(examTimerId);
+          examTimerId = null;
+          updateExamTimerBanner();
+          const ban = document.getElementById("examTimerBanner");
+          if (ban) ban.textContent = "Time's up — submitting your exam…";
+          document.getElementById("submitBtn").click();
+          return;
+        }
+        updateExamTimerBanner();
+      }, 1000);
+    }
+
+    let currentExam = [];
+    function generateExam() {
+      const stateKey = document.getElementById("stateSelect").value;
+      const text = document.getElementById("studyInput").value.trim();
+      const count = Number(document.getElementById("qCount").value);
+      const cfg = deriveExamConfigFromText(text);
+      const bank = getStateBank(stateKey);
+      document.getElementById("mixInfo").value = `${cfg.mix}% generic in non-K items, ${cfg.kMix}% K-type`;
+      currentExam = buildExam(count, cfg.mix, stateKey, cfg.kMix);
+      renderExam(currentExam, stateRules[stateKey].name, cfg.mix, cfg.kMix, bank.all.length);
+      profiles[activeEmail] = { ...activeProfile, stateKey };
+      localStorage.setItem("mpjeUserProfiles", JSON.stringify(profiles));
+      startExamTimer();
+    }
+    document.getElementById("generateBtn").addEventListener("click", generateExam);
+
+    (function initStudyMode() {
+      document.querySelectorAll('input[name="studyMode"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (!canUseFlashcards() && radio.value === "flashcards") return;
+          localStorage.setItem("mpjeStudyMode", getStudyMode() === "flashcards" ? "flashcards" : "quiz");
+          updateExamTimeRowVisibility();
+          refreshStudyViewFromCurrent();
+        });
+      });
+    })();
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      if (!currentExam.length) return;
+      clearExamTimer();
+      let correct = 0;
+      let answered = 0;
+      const categoryStats = {};
+      const reviewItems = [];
+      currentExam.forEach((q, idx) => {
+        const chosen = document.querySelector(`input[name="${q.id}"]:checked`);
+        const category = q.category || "Uncategorized";
+        if (!categoryStats[category]) categoryStats[category] = { total: 0, correct: 0 };
+        categoryStats[category].total += 1;
+        let chosenText = "No answer selected";
+        let isCorrect = false;
+        if (chosen) {
+          answered += 1;
+          const cIdx = Number(chosen.value);
+          chosenText = q.options[cIdx];
+          if (cIdx === q.answer) {
+            correct += 1;
+            categoryStats[category].correct += 1;
+            isCorrect = true;
+          }
+        }
+        reviewItems.push({
+          number: idx + 1,
+          question: q.text,
+          category,
+          isCorrect,
+          chosenText,
+          correctText: q.options[q.answer],
+          rationale: q.rationale || "Apply legal hierarchy and patient safety standards."
+        });
+      });
+      const score = Math.round((correct / currentExam.length) * 100);
+      const categoryFeedback = Object.entries(categoryStats).map(([name, stats]) => {
+        const pct = Math.round((stats.correct / stats.total) * 100);
+        return `<li>${name}: ${stats.correct}/${stats.total} (${pct}%)</li>`;
+      }).join("");
+      const detailedReview = reviewItems.map((item) => `
+        <details class="review-item">
+          <summary>Q${item.number} - <span class="${item.isCorrect ? "ok" : "bad"}">${item.isCorrect ? "Correct" : "Incorrect"}</span> (${item.category})</summary>
+          <div class="muted" style="margin-top:6px;">
+            <div><strong>Question:</strong> ${item.question}</div>
+            <div><strong>Your Answer:</strong> ${item.chosenText}</div>
+            <div><strong>Correct Answer:</strong> ${item.correctText}</div>
+            <div><strong>Reasoning:</strong> ${item.rationale}</div>
+          </div>
+        </details>
+      `).join("");
+      const result = document.getElementById("resultBox");
+      result.style.display = "block";
+      result.innerHTML = `
+        <h3 style="margin:0 0 6px;">Score: ${correct}/${currentExam.length} (${score}%)</h3>
+        <p style="margin:0;">Answered: ${answered}/${currentExam.length}</p>
+        <p style="margin:8px 0 4px;"><strong>Category Performance</strong></p>
+        <ul style="margin:0 0 8px 18px;">${categoryFeedback}</ul>
+        <div class="review-list"><p style="margin:0 0 6px;"><strong>Detailed Answer Review</strong></p>${detailedReview}</div>
+      `;
+      saveAttemptForUser(activeEmail, {
+        timestamp: new Date().toISOString(),
+        score,
+        correct,
+        total: currentExam.length,
+        answered,
+        stateKey: document.getElementById("stateSelect").value,
+        categoryStats
+      });
+      renderProgressPanel(activeEmail);
+      window.scrollTo({ top: result.offsetTop - 80, behavior: "smooth" });
+    });
+
+    initExamTimeWheels();
+    renderProgressPanel(activeEmail);
+  </script>
+</body>
+</html>
